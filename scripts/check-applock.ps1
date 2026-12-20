@@ -7,7 +7,8 @@ Set-StrictMode -Version Latest
 
 $Apk = 'F:\adb\app-debug.apk'
 $Adb = 'F:\adb\adb.exe'
-$ServiceComponent = 'com.example.miniapplock/com.example.miniapplock.LockAccessibilityService'
+$ServiceShort = 'com.example.miniapplock/.LockAccessibilityService'
+$ServiceFull = 'com.example.miniapplock/com.example.miniapplock.LockAccessibilityService'
 
 function Invoke-Adb {
     param(
@@ -23,35 +24,64 @@ function Invoke-Adb {
     return $output
 }
 
+$problems = @()
+
 if (-not (Test-Path -LiteralPath $Adb -PathType Leaf)) {
-    throw "adb not found: $Adb"
+    $problems += "adb not found: $Adb"
 }
 if (-not (Test-Path -LiteralPath $Apk -PathType Leaf)) {
-    throw "APK not found: $Apk"
+    $problems += "APK not found: $Apk"
+}
+
+$devices = @()
+if (Test-Path -LiteralPath $Adb -PathType Leaf) {
+    $deviceLines = @(Invoke-Adb devices)
+    $devices = @($deviceLines | Select-String -Pattern '^\S+\s+device\s*$' | ForEach-Object { ($_.Line -split '\s+')[0] })
+    $unauthorized = @($deviceLines | Select-String -Pattern '^\S+\s+unauthorized\s*$' | ForEach-Object { ($_.Line -split '\s+')[0] })
+    $offline = @($deviceLines | Select-String -Pattern '^\S+\s+offline\s*$' | ForEach-Object { ($_.Line -split '\s+')[0] })
+
+    if ($unauthorized.Count -gt 0) {
+        $problems += "adb device unauthorized: $($unauthorized -join ', '). Allow USB debugging on the phone."
+    }
+    if ($offline.Count -gt 0) {
+        $problems += "adb device offline: $($offline -join ', '). Reconnect the phone."
+    }
+    if ($devices.Count -eq 0 -and $unauthorized.Count -eq 0 -and $offline.Count -eq 0) {
+        $problems += 'No connected device found in adb devices. Connect the phone and enable USB debugging.'
+    }
+}
+
+if ($problems.Count -gt 0) {
+    $problems | ForEach-Object { Write-Host "ERROR: $_" }
+    exit 1
+}
+
+Write-Host "Device: $($devices -join ', ')"
+
+try {
+    Invoke-Adb logcat -c | Out-Null
+} catch {
+    Write-Warning "Could not clear logcat: $($_.Exception.Message)"
 }
 
 Write-Host "Installing $Apk"
 Invoke-Adb install -r $Apk | Out-Host
 
-Write-Host 'Checking accessibility service status'
+Write-Host 'Checking accessibility service via settings get secure enabled_accessibility_services'
 $enabled = (Invoke-Adb shell settings get secure enabled_accessibility_services | Out-String).Trim()
-$accessibilityOn = (Invoke-Adb shell settings get secure accessibility_enabled | Out-String).Trim()
-$dumpsys = (Invoke-Adb shell dumpsys accessibility | Out-String)
-
-if ($accessibilityOn -eq '1' -and $enabled -match [regex]::Escape($ServiceComponent) -and $dumpsys -match [regex]::Escape($ServiceComponent)) {
-    Write-Host "OK: $ServiceComponent is enabled and known to AccessibilityManager."
+if ($enabled -match [regex]::Escape($ServiceShort) -or $enabled -match [regex]::Escape($ServiceFull)) {
+    Write-Host "OK: $ServiceShort is enabled."
 } else {
-    Write-Warning "Accessibility service is not fully enabled: $ServiceComponent"
-    Write-Host "  accessibility_enabled = $accessibilityOn"
+    Write-Warning "$ServiceShort is NOT enabled."
     Write-Host "  enabled_accessibility_services = $enabled"
     Write-Host '  Open MiniAppLock > Accessibility settings and enable the service.'
 }
 
-Write-Host 'Filtered logcat (MiniAppLock):'
+Write-Host 'Fresh filtered logcat (MiniAppLock / LockAccessibilityService):'
 $log = Invoke-Adb logcat -d -t 300
-$matches = $log | Select-String -Pattern 'MiniAppLock','com\.example\.miniapplock','LockAccessibilityService','PinActivity'
+$matches = $log | Select-String -Pattern 'MiniAppLock','LockAccessibilityService'
 if ($matches) {
     $matches | ForEach-Object { $_.Line }
 } else {
-    Write-Host 'No MiniAppLock lines in the last 300 logcat entries.'
+    Write-Host 'No MiniAppLock / LockAccessibilityService lines in the last 300 logcat entries.'
 }
