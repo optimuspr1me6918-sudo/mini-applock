@@ -28,7 +28,16 @@ class PinActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
 
         prefs = LockPrefs(this)
-        targetPackage = intent.getStringExtra(EXTRA_TARGET_PKG)
+        intent?.getStringExtra(EXTRA_TARGET_PKG)
+            ?.takeIf { it.isNotBlank() }
+            ?.let { targetPackage = it }
+
+        // Without a saved PIN there is nothing to ask for. Leave the protected
+        // screen instead of showing a gate that can never be passed.
+        if (prefs.pin == null) {
+            goHomeAndFinish()
+            return
+        }
 
         setContentView(R.layout.activity_pin)
         pinInput = findViewById(R.id.pin_input)
@@ -37,7 +46,22 @@ class PinActivity : Activity() {
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        targetPackage = intent?.getStringExtra(EXTRA_TARGET_PKG)
+        intent?.getStringExtra(EXTRA_TARGET_PKG)
+            ?.takeIf { it.isNotBlank() }
+            ?.let { targetPackage = it }
+
+        // The activity can be reused via SINGLE_TOP (for example after the
+        // screen was locked). Drop every trace of the previous attempt.
+        unlocked = false
+        leaving = false
+        resumed = true
+        cancelStopCheck()
+        targetPackage?.let { prefs.setUnlockedPackage(null) }
+        if (::pinInput.isInitialized) {
+            pinInput.text?.clear()
+            pinInput.error = null
+        }
+        if (prefs.pin == null) goHomeAndFinish()
     }
 
     override fun onResume() {
@@ -52,13 +76,19 @@ class PinActivity : Activity() {
     }
 
     private fun checkPin() {
+        val savedPin = prefs.pin
+        if (savedPin == null) {
+            goHomeAndFinish()
+            return
+        }
+
         val pin = pinInput.text?.toString().orEmpty()
         if (pin.length != PIN_LENGTH || !pin.all { it in '0'..'9' }) {
             pinInput.error = getString(R.string.pin_error)
             return
         }
 
-        if (pin != prefs.pin) {
+        if (pin != savedPin) {
             pinInput.error = getString(R.string.pin_wrong)
             pinInput.text?.clear()
             return
