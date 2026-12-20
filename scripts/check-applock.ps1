@@ -10,18 +10,36 @@ $Adb = 'F:\adb\adb.exe'
 $ServiceShort = 'com.example.miniapplock/.LockAccessibilityService'
 $ServiceFull = 'com.example.miniapplock/com.example.miniapplock.LockAccessibilityService'
 
+function Invoke-AdbCapture {
+    param(
+        [Parameter(ValueFromRemainingArguments = $true)]
+        [string[]]$Arguments
+    )
+
+    $previous = $ErrorActionPreference
+    try {
+        # Native stderr must not be turned into a terminating error here:
+        # install failures are inspected below.
+        $ErrorActionPreference = 'Continue'
+        $output = & $Adb @Arguments 2>&1
+        return [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = $output }
+    } finally {
+        $ErrorActionPreference = $previous
+    }
+}
+
 function Invoke-Adb {
     param(
         [Parameter(ValueFromRemainingArguments = $true)]
         [string[]]$Arguments
     )
 
-    $output = & $Adb @Arguments 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        $text = ($output | Out-String).Trim()
-        throw "adb $($Arguments -join ' ') failed with exit code $LASTEXITCODE. $text"
+    $result = Invoke-AdbCapture @Arguments
+    if ($result.ExitCode -ne 0) {
+        $text = ($result.Output | Out-String).Trim()
+        throw "adb $($Arguments -join ' ') failed with exit code $($result.ExitCode). $text"
     }
-    return $output
+    return $result.Output
 }
 
 $problems = @()
@@ -65,7 +83,20 @@ try {
 }
 
 Write-Host "Installing $Apk"
-Invoke-Adb install -r $Apk | Out-Host
+$install = Invoke-AdbCapture install -r $Apk
+if ($install.ExitCode -ne 0) {
+    $installText = ($install.Output | Out-String)
+    if ($installText -match 'INSTALL_FAILED_UPDATE_INCOMPATIBLE' -or $installText -match 'signatures do not match') {
+        Write-Warning 'Existing debug build has a different signature. Uninstalling it and retrying.'
+        Invoke-AdbCapture uninstall com.example.miniapplock | Out-Null
+        $install = Invoke-AdbCapture install -r $Apk
+    }
+    if ($install.ExitCode -ne 0) {
+        $text = ($install.Output | Out-String).Trim()
+        throw "adb install -r $Apk failed with exit code $($install.ExitCode). $text"
+    }
+}
+$install.Output | Out-Host
 
 Write-Host 'Checking accessibility service via settings get secure enabled_accessibility_services'
 $enabled = (Invoke-Adb shell settings get secure enabled_accessibility_services | Out-String).Trim()
