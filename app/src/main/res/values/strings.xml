@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MiniAppLock</string>
+    <string name="pin_hint">4-значный PIN</string>
+    <string name="pin_error">Введите ровно 4 цифры</string>
+    <string name="pin_wrong">Неверный PIN</string>
+    <string name="pin_saved">PIN сохранён</string>
+    <string name="button_save_pin">Сохранить PIN</string>
+    <string name="button_accessibility">Открыть настройки доступности</string>
+    <string name="button_unlock">Открыть</string>
+    <string name="launcher_list_title">Приложения для блокировки</string>
+    <string name="pin_enter_title">Введите PIN для доступа</string>
+    <string name="home_not_available">Приложение рабочего стола не найдено</string>
+    <string name="accessibility_settings_unavailable">Не удалось открыть настройки доступности</string>
+    <string name="accessibility_service_label">MiniAppLock — защита приложений</string>
+    <string name="accessibility_service_description">Служба доступности MiniAppLock определяет открытие защищённых приложений и запрашивает PIN.</string>
+</resources>
