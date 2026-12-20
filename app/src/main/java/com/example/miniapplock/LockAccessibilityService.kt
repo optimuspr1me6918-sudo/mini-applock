@@ -18,10 +18,7 @@ class LockAccessibilityService : AccessibilityService() {
         prefs = LockPrefs(this)
 
         // A service restart must not keep a stale temporary unlock.
-        prefs.setUnlockedPackage(null)
-        lastPackage = null
-        lastAttemptPackage = null
-        lastAttemptAt = 0L
+        resetState(clearUnlock = true)
 
         val info = serviceInfo ?: AccessibilityServiceInfo()
         info.eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
@@ -33,7 +30,18 @@ class LockAccessibilityService : AccessibilityService() {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
 
         val packageName = event.packageName?.toString()?.takeIf { it.isNotBlank() } ?: return
-        if (packageName == this.packageName || packageName == SYSTEM_UI_PACKAGE) return
+        if (packageName == this.packageName) return
+
+        // Keyguard, recents and the notification shade all belong to SystemUI.
+        // They cannot be locked themselves, but they must invalidate a temporary
+        // unlock so that returning to a protected app asks for the PIN again.
+        if (packageName == SYSTEM_UI_PACKAGE) {
+            if (lastPackage != SYSTEM_UI_PACKAGE) {
+                resetState(clearUnlock = true)
+                lastPackage = SYSTEM_UI_PACKAGE
+            }
+            return
+        }
 
         // Any real app switch clears the temporary unlock, including switching
         // to the home screen or to another protected package.
@@ -60,6 +68,15 @@ class LockAccessibilityService : AccessibilityService() {
     }
 
     override fun onInterrupt() = Unit
+
+    private fun resetState(clearUnlock: Boolean) {
+        if (clearUnlock && ::prefs.isInitialized) {
+            prefs.setUnlockedPackage(null)
+        }
+        lastPackage = null
+        lastAttemptPackage = null
+        lastAttemptAt = 0L
+    }
 
     companion object {
         private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
