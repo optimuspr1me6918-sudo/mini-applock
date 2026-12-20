@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
@@ -28,14 +29,21 @@ class PinActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
 
         prefs = LockPrefs(this)
-        intent?.getStringExtra(EXTRA_TARGET_PKG)
+        targetPackage = intent?.getStringExtra(EXTRA_TARGET_PKG)
             ?.takeIf { it.isNotBlank() }
-            ?.let { targetPackage = it }
 
         // Without a saved PIN there is nothing to ask for. Leave the protected
         // screen instead of showing a gate that can never be passed.
         if (prefs.pin == null) {
             goHomeAndFinish()
+            return
+        }
+
+        // A duplicate launch right after a successful PIN must not flash the
+        // gate again over the app the user just unlocked.
+        if (alreadyUnlocked(targetPackage)) {
+            unlocked = true
+            finish()
             return
         }
 
@@ -50,18 +58,24 @@ class PinActivity : Activity() {
             ?.takeIf { it.isNotBlank() }
             ?.let { targetPackage = it }
 
-        // The activity can be reused via SINGLE_TOP (for example after the
-        // screen was locked). Drop every trace of the previous attempt.
         unlocked = false
         leaving = false
         resumed = true
         cancelStopCheck()
-        targetPackage?.let { prefs.setUnlockedPackage(null) }
-        if (::pinInput.isInitialized) {
-            pinInput.text?.clear()
-            pinInput.error = null
+
+        if (prefs.pin == null) {
+            goHomeAndFinish()
+            return
         }
-        if (prefs.pin == null) goHomeAndFinish()
+
+        if (alreadyUnlocked(targetPackage)) {
+            unlocked = true
+            clearInput()
+            finish()
+            return
+        }
+
+        clearInput()
     }
 
     override fun onResume() {
@@ -96,7 +110,7 @@ class PinActivity : Activity() {
 
         cancelStopCheck()
         unlocked = true
-        targetPackage?.let { prefs.setUnlockedPackage(it) }
+        targetPackage?.let { prefs.recordUnlock(it) }
         finish()
     }
 
@@ -114,6 +128,22 @@ class PinActivity : Activity() {
     override fun onDestroy() {
         cancelStopCheck()
         super.onDestroy()
+    }
+
+    private fun alreadyUnlocked(packageName: String?): Boolean {
+        if (packageName.isNullOrBlank()) return false
+        if (prefs.unlockedPackage == packageName) return true
+
+        val unlockedAt = prefs.lastUnlockAt
+        if (prefs.lastUnlockedPackage != packageName || unlockedAt <= 0L) return false
+        val elapsed = SystemClock.elapsedRealtime() - unlockedAt
+        return elapsed >= 0L && elapsed < LockPrefs.UNLOCK_GRACE_MS
+    }
+
+    private fun clearInput() {
+        if (!::pinInput.isInitialized) return
+        pinInput.text?.clear()
+        pinInput.error = null
     }
 
     private fun scheduleStopCheck() {
