@@ -18,7 +18,6 @@
     <string name="service_status_enabled">Служба включена</string>
     <string name="service_status_disabled">Служба выключена</string>
     <string name="button_accessibility">Открыть настройки доступности</string>
-    <string name="button_quick_check">Проверить Instagram</string>
 
     <string name="section_lock">Замок</string>
     <string name="mode_pin">PIN</string>
@@ -42,8 +41,17 @@
     <string name="accessibility_service_label">MiniAppLock — защита приложений</string>
     <string name="accessibility_service_description">Служба доступности MiniAppLock определяет открытие защищённых приложений и запрашивает PIN или узор.</string>
 
-    <string name="quick_check_title">Проверка Instagram</string>
-    <string name="instagram_not_installed">Instagram не установлен</string>
-    <string name="instagram_protected">Instagram защищён</string>
-    <string name="instagram_not_protected">Instagram не защищён</string>
+    <string name="search_apps">Поиск приложений</string>
+    <string name="clear_search">Очистить</string>
+
+    <string name="calculator_app_name">Калькулятор</string>
+    <string name="calc_zero">0</string>
+    <string name="calc_clear">C</string>
+    <string name="calc_plus">+</string>
+    <string name="calc_minus">−</string>
+    <string name="calc_multiply">×</string>
+    <string name="calc_divide">÷</string>
+    <string name="calc_equals">=</string>
+    <string name="calc_dot">.</string>
+    <string name="calc_error">Ошибка</string>
 </resources>

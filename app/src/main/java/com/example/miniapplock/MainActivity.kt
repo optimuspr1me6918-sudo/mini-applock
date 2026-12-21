@@ -1,19 +1,19 @@
 package com.example.miniapplock
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.text.Editable
 import android.text.TextUtils
+import android.text.TextWatcher
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.GridLayout
 import android.widget.ListView
 import android.widget.RadioGroup
@@ -25,6 +25,8 @@ class MainActivity : Activity() {
 
     private lateinit var prefs: LockPrefs
     private lateinit var launcherListView: ListView
+    private lateinit var appSearch: EditText
+    private lateinit var appAdapter: ArrayAdapter<String>
     private lateinit var modeGroup: RadioGroup
     private lateinit var pinLengthSpinner: Spinner
     private lateinit var shuffleCheckbox: CheckBox
@@ -36,6 +38,8 @@ class MainActivity : Activity() {
     private lateinit var serviceStatusText: TextView
     private lateinit var digitButtons: List<Button>
 
+    private var allApps: List<Pair<String, String>> = emptyList()
+    private var visibleApps: List<Pair<String, String>> = emptyList()
     private var packageByPosition: List<String> = emptyList()
     private val enteredPin = StringBuilder()
     private var pendingPattern: List<Int>? = null
@@ -51,7 +55,7 @@ class MainActivity : Activity() {
         setupShuffle()
         setupKeypad()
         setupPatternView()
-        setupInstagramQuickCheck()
+        setupAppSearch()
 
         findViewById<Button>(R.id.accessibility_button).setOnClickListener {
             openAccessibilitySettings()
@@ -69,6 +73,7 @@ class MainActivity : Activity() {
 
     private fun bindViews() {
         launcherListView = findViewById(R.id.launcher_list)
+        appSearch = findViewById(R.id.app_search)
         modeGroup = findViewById(R.id.mode_group)
         pinLengthSpinner = findViewById(R.id.pin_length_spinner)
         shuffleCheckbox = findViewById(R.id.shuffle_checkbox)
@@ -162,20 +167,18 @@ class MainActivity : Activity() {
         })
     }
 
-    private fun setupInstagramQuickCheck() {
-        findViewById<Button>(R.id.quick_check_button).setOnClickListener {
-            val protected = prefs.isProtected(INSTAGRAM_PACKAGE)
-            val installed = isPackageInstalled(INSTAGRAM_PACKAGE)
-            val status = when {
-                !installed -> getString(R.string.instagram_not_installed)
-                protected -> getString(R.string.instagram_protected)
-                else -> getString(R.string.instagram_not_protected)
+    private fun setupAppSearch() {
+        appSearch.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                applyFilter(s?.toString().orEmpty())
             }
-            AlertDialog.Builder(this)
-                .setTitle(R.string.quick_check_title)
-                .setMessage(status)
-                .setPositiveButton(android.R.string.ok, null)
-                .show()
+        })
+        findViewById<Button>(R.id.clear_search_button).setOnClickListener {
+            appSearch.setText("")
+            appSearch.clearFocus()
+            applyFilter("")
         }
     }
 
@@ -269,33 +272,39 @@ class MainActivity : Activity() {
         return false
     }
 
-    private fun isPackageInstalled(packageName: String): Boolean = try {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
-        } else {
-            @Suppress("DEPRECATION")
-            packageManager.getPackageInfo(packageName, 0)
-        }
-        true
-    } catch (_: PackageManager.NameNotFoundException) {
-        false
-    }
-
     private fun loadApps() {
         launcherListView.choiceMode = ListView.CHOICE_MODE_MULTIPLE
-        val apps = loadLaunchableApps()
-        packageByPosition = apps.map { it.first }
-        launcherListView.adapter = ArrayAdapter(
+        allApps = loadLaunchableApps()
+        appAdapter = ArrayAdapter(
             this,
             android.R.layout.simple_list_item_multiple_choice,
-            apps.map { it.second },
+            mutableListOf<String>(),
         )
+        launcherListView.adapter = appAdapter
+        applyFilter("")
+        launcherListView.setOnItemClickListener { _, _, _, _ -> saveSelection() }
+    }
+
+    private fun applyFilter(query: String) {
+        if (!::appAdapter.isInitialized) return
+        val needle = query.trim().lowercase()
+        visibleApps = if (needle.isEmpty()) {
+            allApps
+        } else {
+            allApps.filter { (packageName, label) ->
+                label.lowercase().contains(needle) || packageName.lowercase().contains(needle)
+            }
+        }
+        packageByPosition = visibleApps.map { it.first }
+
+        appAdapter.clear()
+        appAdapter.addAll(visibleApps.map { it.second })
+        appAdapter.notifyDataSetChanged()
 
         val protectedPackages = prefs.protectedPackages
         packageByPosition.forEachIndexed { index, packageName ->
             launcherListView.setItemChecked(index, packageName in protectedPackages)
         }
-        launcherListView.setOnItemClickListener { _, _, _, _ -> saveSelection() }
     }
 
     private fun loadLaunchableApps(): List<Pair<String, String>> {
@@ -327,6 +336,7 @@ class MainActivity : Activity() {
                 checked.add(packageName)
             }
         }
+        // Hidden/filtered-out packages must keep their previous state.
         checked.addAll(prefs.protectedPackages.filterNot { it in packageByPosition })
         prefs.setProtectedPackages(checked)
     }
@@ -344,9 +354,5 @@ class MainActivity : Activity() {
         }
 
         override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
-    }
-
-    companion object {
-        private const val INSTAGRAM_PACKAGE = "com.instagram.android"
     }
 }
