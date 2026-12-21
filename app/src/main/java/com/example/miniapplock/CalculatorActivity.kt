@@ -83,7 +83,7 @@ class CalculatorActivity : Activity() {
             justEvaluated = false
         }
         val current = expression.toString()
-        val lastNumber = current.takeLastWhile { it != '+' && it != '-' && it != '×' && it != '÷' }
+        val lastNumber = current.takeLastWhile { it != '+' && it != '-' && it != '−' && it != '×' && it != '÷' }
         if (lastNumber.contains('.')) return
         if (current == "0") expression.clear()
         expression.append('.')
@@ -97,7 +97,7 @@ class CalculatorActivity : Activity() {
             expression.clear().append("0")
         }
         val last = expression.lastOrNull()
-        if (last == '+' || last == '-' || last == '×' || last == '÷') {
+        if (last == '+' || last == '-' || last == '−' || last == '×' || last == '÷') {
             expression.deleteCharAt(expression.length - 1)
         }
         expression.append(value)
@@ -130,7 +130,7 @@ class CalculatorActivity : Activity() {
     }
 
     private fun evaluate(input: String): Double? {
-        val normalized = input.replace('×', '*').replace('÷', '/')
+        val normalized = input.replace('×', '*').replace('÷', '/').replace('−', '-')
         val tokens = Regex("[0-9]+(?:\\.[0-9]+)?|[+\\-*/]")
             .findAll(normalized)
             .map { it.value }
