@@ -2,6 +2,7 @@ package com.example.miniapplock
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
@@ -60,7 +61,7 @@ class PinDotsView @JvmOverloads constructor(
             // Draw number inside dot for PIN mode
             if (showMode == "pin" && index < 10) {
                 val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = android.R.color.white
+                    color = Color.WHITE
                     textSize = radius * 1.8f
                     textAlign = Paint.Align.CENTER
                 }

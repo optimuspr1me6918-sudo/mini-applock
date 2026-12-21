@@ -1,17 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MiniAppLock</string>
-    <string name="pin_hint">4-значный PIN</string>
-    <string name="pin_error">Введите ровно 4 цифры</string>
+    <string name="app_subtitle">Блокировка защищённых приложений</string>
+
+    <string name="pin_hint">PIN</string>
+    <string name="pin_error">Введите ровно %1$d цифр</string>
     <string name="pin_wrong">Неверный PIN</string>
     <string name="pin_saved">PIN сохранён</string>
     <string name="button_save_pin">Сохранить PIN</string>
-    <string name="button_accessibility">Открыть настройки доступности</string>
+    <string name="button_save_credential">Сохранить замок</string>
     <string name="button_unlock">Открыть</string>
-    <string name="launcher_list_title">Приложения для блокировки</string>
+    <string name="key_reset">Сброс</string>
+    <string name="key_backspace">←</string>
+
+    <string name="section_service">Служба доступности</string>
+    <string name="service_status_unknown">Статус неизвестен</string>
+    <string name="service_status_enabled">Служба включена</string>
+    <string name="service_status_disabled">Служба выключена</string>
+    <string name="button_accessibility">Открыть настройки доступности</string>
+    <string name="button_quick_check">Проверить Instagram</string>
+
+    <string name="section_lock">Замок</string>
+    <string name="mode_pin">PIN</string>
+    <string name="mode_pattern">Узор</string>
+    <string name="pin_length_label">Длина PIN</string>
+    <string name="shuffle_digits">Перемешивать цифры</string>
+
     <string name="pin_enter_title">Введите PIN для доступа</string>
+    <string name="pattern_enter_title">Нарисуйте узор для доступа</string>
+    <string name="target_app">Защищённое приложение: %1$s</string>
+    <string name="pattern_wrong">Неверный узор</string>
+    <string name="pattern_too_short">Минимум 4 точки</string>
+    <string name="pattern_repeat">Нарисуйте узор ещё раз</string>
+    <string name="pattern_saved">Узор сохранён</string>
+    <string name="pattern_mismatch">Узоры не совпадают</string>
+    <string name="pattern_not_saved">Сначала сохраните узор</string>
+
+    <string name="launcher_list_title">Приложения для блокировки</string>
     <string name="home_not_available">Приложение рабочего стола не найдено</string>
     <string name="accessibility_settings_unavailable">Не удалось открыть настройки доступности</string>
     <string name="accessibility_service_label">MiniAppLock — защита приложений</string>
-    <string name="accessibility_service_description">Служба доступности MiniAppLock определяет открытие защищённых приложений и запрашивает PIN.</string>
+    <string name="accessibility_service_description">Служба доступности MiniAppLock определяет открытие защищённых приложений и запрашивает PIN или узор.</string>
+
+    <string name="quick_check_title">Проверка Instagram</string>
+    <string name="instagram_not_installed">Instagram не установлен</string>
+    <string name="instagram_protected">Instagram защищён</string>
+    <string name="instagram_not_protected">Instagram не защищён</string>
 </resources>

@@ -69,7 +69,7 @@ class LockAccessibilityService : AccessibilityService() {
         }
 
         if (!prefs.isProtected(packageName)) return
-        if (prefs.pin == null) return
+        if (!prefs.hasCredential) return
         if (isUnlockValid(packageName, now)) return
 
         if (packageName == lastAttemptPackage && now - lastAttemptAt < DEBOUNCE_MS) return
