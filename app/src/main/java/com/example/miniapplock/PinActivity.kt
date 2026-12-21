@@ -163,7 +163,7 @@ class PinActivity : Activity() {
     }
 
     private fun refreshKeypad() {
-        val digits = (0..9).map { it.toString() }
+        val digits = (0..9).map { it.toString() }.toMutableList()
         if (prefs.shuffleDigits) digits.shuffle()
         digitButtons.forEachIndexed { index, button ->
             button.text = digits[index]

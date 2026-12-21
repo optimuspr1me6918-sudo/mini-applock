@@ -38,8 +38,8 @@ class PatternLockView @JvmOverloads constructor(
         style = Paint.Style.STROKE
         strokeWidth = dp(4f)
         color = ContextCompat.getColor(context, R.color.accent)
-        cap = Paint.Cap.ROUND
-        join = Paint.Join.ROUND
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
     }
 
     private val emptyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
