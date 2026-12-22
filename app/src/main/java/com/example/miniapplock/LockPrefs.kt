@@ -43,6 +43,9 @@ class LockPrefs(context: Context) {
     val pinLength: Int
         get() = prefs.getInt(KEY_PIN_LENGTH, DEFAULT_PIN_LENGTH).coerceIn(MIN_PIN_LENGTH, MAX_PIN_LENGTH)
 
+    val shuffleDigits: Boolean
+        get() = prefs.getBoolean(KEY_SHUFFLE_DIGITS, false)
+
     val biometricEnabled: Boolean
         get() = prefs.getBoolean(KEY_BIOMETRIC_ENABLED, false)
 
