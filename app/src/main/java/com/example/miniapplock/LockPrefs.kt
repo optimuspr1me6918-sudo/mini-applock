@@ -43,8 +43,12 @@ class LockPrefs(context: Context) {
     val pinLength: Int
         get() = prefs.getInt(KEY_PIN_LENGTH, DEFAULT_PIN_LENGTH).coerceIn(MIN_PIN_LENGTH, MAX_PIN_LENGTH)
 
-    val shuffleDigits: Boolean
-        get() = prefs.getBoolean(KEY_SHUFFLE_DIGITS, false)
+    val biometricEnabled: Boolean
+        get() = prefs.getBoolean(KEY_BIOMETRIC_ENABLED, false)
+
+    fun setBiometricEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_BIOMETRIC_ENABLED, enabled).apply()
+    }
 
     val unlockedPackage: String?
         get() = prefs.getString(KEY_UNLOCKED_PACKAGE, null)?.takeIf { it.isNotBlank() }
@@ -188,6 +192,7 @@ class LockPrefs(context: Context) {
         private const val KEY_LOCK_MODE = "lock_mode"
         private const val KEY_PIN_LENGTH = "pin_length"
         private const val KEY_SHUFFLE_DIGITS = "shuffle_digits"
+        private const val KEY_BIOMETRIC_ENABLED = "biometric_enabled"
         private const val KEY_PIN_HASH = "pin_hash"
         private const val KEY_PIN_SALT = "pin_salt"
         private const val KEY_PATTERN_HASH = "pattern_hash"

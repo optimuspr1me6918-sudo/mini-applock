@@ -1,177 +1,205 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/dark_background"
-    android:fillViewport="true">
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:id="@+id/pin_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="@string/pin_enter_title"
+        android:textColor="@color/dark_on_surface"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/pin_subtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:textColor="@color/dark_on_surface_secondary"
+        android:textSize="14sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="16dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_card"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <com.example.miniapplock.PinDotsView
+            android:id="@+id/pin_dots"
+            android:layout_width="match_parent"
+            android:layout_height="52dp" />
+
+        <GridLayout
+            android:id="@+id/pin_keypad"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_weight="1"
+            android:columnCount="3"
+            android:rowCount="4">
+
+            <Button
+                android:id="@+id/key_1"
+                style="@style/KeypadButton"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_columnWeight="1"
+                android:layout_rowWeight="1"
+                android:text="1" />
+
+            <Button
+                android:id="@+id/key_2"
+                style="@style/KeypadButton"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_columnWeight="1"
+                android:layout_rowWeight="1"
+                android:text="2" />
+
+            <Button
+                android:id="@+id/key_3"
+                style="@style/KeypadButton"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_columnWeight="1"
+                android:layout_rowWeight="1"
+                android:text="3" />
+
+            <Button
+                android:id="@+id/key_4"
+                style="@style/KeypadButton"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_columnWeight="1"
+                android:layout_rowWeight="1"
+                android:text="4" />
+
+            <Button
+                android:id="@+id/key_5"
+                style="@style/KeypadButton"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_columnWeight="1"
+                android:layout_rowWeight="1"
+                android:text="5" />
+
+            <Button
+                android:id="@+id/key_6"
+                style="@style/KeypadButton"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_columnWeight="1"
+                android:layout_rowWeight="1"
+                android:text="6" />
+
+            <Button
+                android:id="@+id/key_7"
+                style="@style/KeypadButton"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_columnWeight="1"
+                android:layout_rowWeight="1"
+                android:text="7" />
+
+            <Button
+                android:id="@+id/key_8"
+                style="@style/KeypadButton"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_columnWeight="1"
+                android:layout_rowWeight="1"
+                android:text="8" />
+
+            <Button
+                android:id="@+id/key_9"
+                style="@style/KeypadButton"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_columnWeight="1"
+                android:layout_rowWeight="1"
+                android:text="9" />
+
+            <Button
+                android:id="@+id/key_reset"
+                style="@style/KeypadButton"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_columnWeight="1"
+                android:layout_rowWeight="1"
+                android:text="@string/key_reset" />
+
+            <Button
+                android:id="@+id/key_0"
+                style="@style/KeypadButton"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_columnWeight="1"
+                android:layout_rowWeight="1"
+                android:text="0" />
+
+            <Button
+                android:id="@+id/key_backspace"
+                style="@style/KeypadButton"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_columnWeight="1"
+                android:layout_rowWeight="1"
+                android:text="@string/key_backspace" />
+        </GridLayout>
+
+        <com.example.miniapplock.PatternLockView
+            android:id="@+id/pattern_view"
+            android:layout_width="280dp"
+            android:layout_height="280dp"
+            android:layout_gravity="center"
+            android:layout_marginTop="16dp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/pin_message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:textColor="@color/error"
+        android:textSize="14sp" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_horizontal"
-        android:orientation="vertical"
-        android:padding="24dp">
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/pin_title"
-            android:layout_width="match_parent"
+        <Button
+            android:id="@+id/biometric_button"
+            style="@style/KeypadButton"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center"
-            android:text="@string/pin_enter_title"
-            android:textColor="@color/dark_on_surface"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/pin_subtitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center"
-            android:textColor="@color/dark_on_surface_secondary"
-            android:textSize="14sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical">
-
-            <com.example.miniapplock.PinDotsView
-                android:id="@+id/pin_dots"
-                android:layout_width="match_parent"
-                android:layout_height="52dp" />
-
-            <GridLayout
-                android:id="@+id/pin_keypad"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:columnCount="3"
-                android:rowCount="4">
-
-                <Button
-                    android:id="@+id/key_1"
-                    style="@style/KeypadButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:text="1" />
-
-                <Button
-                    android:id="@+id/key_2"
-                    style="@style/KeypadButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:text="2" />
-
-                <Button
-                    android:id="@+id/key_3"
-                    style="@style/KeypadButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:text="3" />
-
-                <Button
-                    android:id="@+id/key_4"
-                    style="@style/KeypadButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:text="4" />
-
-                <Button
-                    android:id="@+id/key_5"
-                    style="@style/KeypadButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:text="5" />
-
-                <Button
-                    android:id="@+id/key_6"
-                    style="@style/KeypadButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:text="6" />
-
-                <Button
-                    android:id="@+id/key_7"
-                    style="@style/KeypadButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:text="7" />
-
-                <Button
-                    android:id="@+id/key_8"
-                    style="@style/KeypadButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:text="8" />
-
-                <Button
-                    android:id="@+id/key_9"
-                    style="@style/KeypadButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:text="9" />
-
-                <Button
-                    android:id="@+id/key_reset"
-                    style="@style/KeypadButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:text="@string/key_reset" />
-
-                <Button
-                    android:id="@+id/key_0"
-                    style="@style/KeypadButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:text="0" />
-
-                <Button
-                    android:id="@+id/key_backspace"
-                    style="@style/KeypadButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:text="@string/key_backspace" />
-            </GridLayout>
-
-            <com.example.miniapplock.PatternLockView
-                android:id="@+id/pattern_view"
-                android:layout_width="260dp"
-                android:layout_height="260dp"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="8dp"
-                android:visibility="gone" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/pin_message"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center"
-            android:textColor="@color/error"
-            android:textSize="14sp" />
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:text="@string/fingerprint_retry"
+            android:visibility="gone" />
 
         <Button
             android:id="@+id/unlock_button"
             style="@style/PrimaryButton"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_weight="1"
             android:text="@string/button_unlock" />
     </LinearLayout>
-</ScrollView>
+
+</LinearLayout>

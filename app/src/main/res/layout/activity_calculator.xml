@@ -3,173 +3,196 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/dark_background"
+    android:fitsSystemWindows="true"
     android:orientation="vertical"
     android:padding="16dp">
 
     <TextView
         android:id="@+id/calc_display"
         android:layout_width="match_parent"
-        android:layout_height="96dp"
+        android:layout_height="0dp"
+        android:layout_weight="1.2"
         android:background="@drawable/bg_card"
-        android:gravity="end|center_vertical"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
+        android:gravity="end|bottom"
+        android:padding="24dp"
         android:text="@string/calc_zero"
         android:textColor="@color/dark_on_surface"
-        android:textSize="32sp"
-        android:textStyle="bold" />
+        android:textSize="56sp"
+        android:textStyle="bold"
+        android:maxLines="2"
+        android:ellipsize="start" />
 
     <GridLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="16dp"
-        android:layout_weight="1"
+        android:layout_weight="3.2"
         android:columnCount="4"
-        android:rowCount="5">
+        android:rowCount="5"
+        android:alignmentMode="alignBounds"
+        android:rowOrderPreserved="false">
 
         <Button
             android:id="@+id/calc_clear"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
             android:text="@string/calc_clear" />
 
         <Button
             android:id="@+id/calc_backspace"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
             android:text="@string/key_backspace" />
 
         <Button
             android:id="@+id/calc_divide"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
             android:text="@string/calc_divide" />
 
         <Button
             android:id="@+id/calc_multiply"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
             android:text="@string/calc_multiply" />
 
         <Button
             android:id="@+id/calc_7"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
             android:text="7" />
 
         <Button
             android:id="@+id/calc_8"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
             android:text="8" />
 
         <Button
             android:id="@+id/calc_9"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
             android:text="9" />
 
         <Button
             android:id="@+id/calc_minus"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
             android:text="@string/calc_minus" />
 
         <Button
             android:id="@+id/calc_4"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
             android:text="4" />
 
         <Button
             android:id="@+id/calc_5"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
             android:text="5" />
 
         <Button
             android:id="@+id/calc_6"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
             android:text="6" />
 
         <Button
             android:id="@+id/calc_plus"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
             android:text="@string/calc_plus" />
 
         <Button
             android:id="@+id/calc_1"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
             android:text="1" />
 
         <Button
             android:id="@+id/calc_2"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
             android:text="2" />
 
         <Button
             android:id="@+id/calc_3"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
             android:text="3" />
 
         <Button
             android:id="@+id/calc_equals"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
             android:text="@string/calc_equals" />
 
         <Button
             android:id="@+id/calc_0"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_columnSpan="2"
             android:layout_columnWeight="2"
+            android:layout_rowWeight="1"
             android:text="0" />
 
         <Button
             android:id="@+id/calc_dot"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
             android:text="@string/calc_dot" />
     </GridLayout>
 

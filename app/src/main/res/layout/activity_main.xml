@@ -138,6 +138,14 @@
                     android:text="@string/shuffle_digits"
                     android:textColor="@color/dark_on_surface" />
 
+                <CheckBox
+                    android:id="@+id/biometric_checkbox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/enable_biometric"
+                    android:textColor="@color/dark_on_surface" />
+
                 <com.example.miniapplock.PinDotsView
                     android:id="@+id/pin_dots"
                     android:layout_width="match_parent"

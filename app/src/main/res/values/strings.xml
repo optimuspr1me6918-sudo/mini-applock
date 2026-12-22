@@ -54,4 +54,9 @@
     <string name="calc_equals">=</string>
     <string name="calc_dot">.</string>
     <string name="calc_error">Ошибка</string>
+    <string name="fingerprint_title">Вход по отпечатку пальца</string>
+    <string name="fingerprint_subtitle">Приложите палец к датчику</string>
+    <string name="fingerprint_negative">Использовать PIN / узор</string>
+    <string name="fingerprint_retry">Повторить отпечаток</string>
+    <string name="enable_biometric">Вход по отпечатку</string>
 </resources>

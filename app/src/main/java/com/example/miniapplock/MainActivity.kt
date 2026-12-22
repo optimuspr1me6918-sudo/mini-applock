@@ -30,6 +30,7 @@ class MainActivity : Activity() {
     private lateinit var modeGroup: RadioGroup
     private lateinit var pinLengthSpinner: Spinner
     private lateinit var shuffleCheckbox: CheckBox
+    private lateinit var biometricCheckbox: CheckBox
     private lateinit var pinDots: PinDotsView
     private lateinit var pinKeypad: GridLayout
     private lateinit var patternView: PatternLockView
@@ -53,6 +54,7 @@ class MainActivity : Activity() {
         setupModeControls()
         setupPinLength()
         setupShuffle()
+        setupBiometric()
         setupKeypad()
         setupPatternView()
         setupAppSearch()
@@ -77,6 +79,7 @@ class MainActivity : Activity() {
         modeGroup = findViewById(R.id.mode_group)
         pinLengthSpinner = findViewById(R.id.pin_length_spinner)
         shuffleCheckbox = findViewById(R.id.shuffle_checkbox)
+        biometricCheckbox = findViewById(R.id.biometric_checkbox)
         pinDots = findViewById(R.id.pin_dots)
         pinKeypad = findViewById(R.id.pin_keypad)
         patternView = findViewById(R.id.pattern_view)
@@ -121,6 +124,13 @@ class MainActivity : Activity() {
         shuffleCheckbox.setOnCheckedChangeListener { _, checked ->
             prefs.setShuffleDigits(checked)
             refreshKeypad()
+        }
+    }
+
+    private fun setupBiometric() {
+        biometricCheckbox.isChecked = prefs.biometricEnabled
+        biometricCheckbox.setOnCheckedChangeListener { _, checked ->
+            prefs.setBiometricEnabled(checked)
         }
     }
 

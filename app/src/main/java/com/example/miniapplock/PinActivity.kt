@@ -1,6 +1,5 @@
 package com.example.miniapplock
 
-import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
@@ -12,8 +11,12 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
 
-class PinActivity : Activity() {
+class PinActivity : FragmentActivity() {
 
     private lateinit var prefs: LockPrefs
     private lateinit var pinDots: PinDotsView
@@ -22,6 +25,7 @@ class PinActivity : Activity() {
     private lateinit var titleText: TextView
     private lateinit var subtitleText: TextView
     private lateinit var messageText: TextView
+    private lateinit var biometricButton: Button
     private lateinit var digitButtons: List<Button>
 
     private val handler = Handler(Looper.getMainLooper())
@@ -34,6 +38,7 @@ class PinActivity : Activity() {
     private var stopCheck: Runnable? = null
     private var patternBusy = false
     private var usingPattern = false
+    private var biometricPromptActive = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,6 +91,10 @@ class PinActivity : Activity() {
         super.onResume()
         resumed = true
         cancelStopCheck()
+
+        if (prefs.biometricEnabled && !biometricPromptActive && !unlocked) {
+            launchBiometricPrompt()
+        }
     }
 
     override fun onPause() {
@@ -100,6 +109,7 @@ class PinActivity : Activity() {
         titleText = findViewById(R.id.pin_title)
         subtitleText = findViewById(R.id.pin_subtitle)
         messageText = findViewById(R.id.pin_message)
+        biometricButton = findViewById(R.id.biometric_button)
 
         digitButtons = listOf(
             R.id.key_0, R.id.key_1, R.id.key_2, R.id.key_3, R.id.key_4,
@@ -119,6 +129,7 @@ class PinActivity : Activity() {
         }
         findViewById<Button>(R.id.key_reset).setOnClickListener { clearInput() }
         findViewById<Button>(R.id.unlock_button).setOnClickListener { attemptUnlock() }
+        biometricButton.setOnClickListener { launchBiometricPrompt() }
 
         patternView.setOnPatternListener(object : PatternLockView.OnPatternListener {
             override fun onPatternStarted() = Unit
@@ -160,6 +171,60 @@ class PinActivity : Activity() {
 
         subtitleText.text = targetPackage?.let { getString(R.string.target_app, it) }.orEmpty()
         messageText.text = ""
+
+        if (prefs.biometricEnabled) {
+            biometricButton.visibility = View.VISIBLE
+            launchBiometricPrompt()
+        } else {
+            biometricButton.visibility = View.GONE
+        }
+    }
+
+    private fun launchBiometricPrompt() {
+        if (biometricPromptActive || unlocked || isFinishing) return
+        val biometricManager = BiometricManager.from(this)
+        if (biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.BIOMETRIC_STRONG) != BiometricManager.BIOMETRIC_SUCCESS) {
+            return
+        }
+
+        biometricPromptActive = true
+        val executor = ContextCompat.getMainExecutor(this)
+        val prompt = BiometricPrompt(this, executor, object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                biometricPromptActive = false
+                completeUnlock()
+            }
+
+            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                biometricPromptActive = false
+                when (errorCode) {
+                    BiometricPrompt.ERROR_LOCKOUT,
+                    BiometricPrompt.ERROR_LOCKOUT_PERMANENT,
+                    BiometricPrompt.ERROR_NEGATIVE_BUTTON,
+                    BiometricPrompt.ERROR_USER_CANCELED,
+                    BiometricPrompt.ERROR_CANCELED -> {
+                        // Leave screen accessible for PIN/pattern
+                    }
+                    else -> showMessage(errString.toString())
+                }
+            }
+
+            override fun onAuthenticationFailed() {
+                // Keep trying or fall back to keypad
+            }
+        })
+
+        val promptInfo = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(getString(R.string.fingerprint_title))
+            .setSubtitle(getString(R.string.fingerprint_subtitle))
+            .setNegativeButtonText(getString(R.string.fingerprint_negative))
+            .build()
+
+        try {
+            prompt.authenticate(promptInfo)
+        } catch (_: Exception) {
+            biometricPromptActive = false
+        }
     }
 
     private fun refreshKeypad() {
